@@ -1,4 +1,8 @@
-use minifb::{Window, WindowOptions, Scale, ScaleMode};
+use winit::application::ApplicationHandler;
+use winit::event::{ElementState, KeyEvent, WindowEvent};
+use winit::keyboard::{KeyCode, PhysicalKey};
+use winit::window::{Window, WindowId};
+use winit::event_loop::{ActiveEventLoop, EventLoop};
 
 #[derive(Debug)]
 pub struct Display {
@@ -7,32 +11,21 @@ pub struct Display {
     internal_buffer: Vec<bool>, // use booleans for a monochromatic screen instead of bytes
     display_buffer: Vec<u32>,
     window: Window,
+    event_loop: EventLoop<()>
 }
 
 impl Display {
     pub fn new(x: u32, y: u32) -> Self {
+        let event_loop = EventLoop::new().unwrap();
+        let window = Some(event_loop.create_window(Window::default_attributes()).unwrap());
+
         Self {
             size_x: x,
             size_y: y,
             internal_buffer: vec![false; x as usize * y as usize],
             display_buffer: vec![0; x as usize * y as usize],
-            window: Window::new(
-                "Chip8",
-                x as usize,
-                y as usize,
-                WindowOptions {
-                    borderless: false,
-                    title: true,
-                    resize: true,
-                    scale: Scale::X8,
-                    scale_mode: ScaleMode::AspectRatioStretch,
-                    topmost: false,
-                    transparency: false,
-                    none: false,
-                },
-            ).unwrap_or_else(|e| {
-                panic!("{}", e)
-            }),
+            window: window.expect("Couldn't create window"),
+            event_loop: event_loop,
         }
     }
 
@@ -63,7 +56,7 @@ impl Display {
     pub fn update(&mut self) {
         // write the buffer to the display window
         self.update_display_buffer();
-        let _ = self.window.update_with_buffer(&self.display_buffer, self.size_x as usize, self.size_y as usize).unwrap();
+        // let _ = self.window.update_with_buffer(&self.display_buffer, self.size_x as usize, self.size_y as usize).unwrap();
         // for y in 0..self.size_y {
         //     for x in 0..self.size_x {
         //         // chip8 is monochromatic
@@ -71,5 +64,26 @@ impl Display {
         //         self.read_window.set_pixel(x as usize, y as usize, pixel);
         //     }
         // }
+    }
+
+    pub fn set_center(&mut self) {
+        // if let Ok(primary_display) = DisplayInfo::from_point(0, 0) {
+        //     let width = primary_display.width as isize;
+        //     let height = primary_display.height as isize;
+        //     let x: isize = (width - self.size_x as isize) / 2;
+        //     let y: isize = (height - self.size_y as isize) / 2;
+
+        //     self.window.set_position(x, y);
+        // }
+    }
+}
+
+impl ApplicationHandler for Display {
+    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+
+    }
+
+    fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+
     }
 }

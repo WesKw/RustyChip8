@@ -2,6 +2,7 @@
 
 use core::time;
 use std::fs;
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH, Instant};
 use std::thread::sleep;
 
@@ -12,6 +13,7 @@ use crate::launch_arguments::Args;
 use crate::cpu::opcodes::{ArithmeticCode, NibbleCode, ManipCode};
 use actually_beep::beep_with_hz_and_millis;
 use rand::{Rng, RngExt};
+use crossterm::event::{read, Event, KeyCode, KeyEventKind};
 
 struct DecodeData {
     immediate_mem_address: u16,
@@ -21,6 +23,31 @@ struct DecodeData {
     register_x: u8,
     register_y: u8,
     constant: u8,
+}
+
+fn get_key_value(key: char) -> usize {
+    match key {
+        '1' => { 0x1 },
+        '2' => { 0x2 },
+        '3' => { 0x3 },
+        '4' => { 0xC },
+
+        'q' => { 0x4 },
+        'w' => { 0x5 },
+        'e' => { 0x6 },
+        'r' => { 0xD },
+
+        'a' => { 0x7 },
+        's' => { 0x8 },
+        'd' => { 0x9 },
+        'f' => { 0xE },
+
+        'z' => { 0xA },
+        'x' => { 0x0 },
+        'c' => { 0xB },
+        'v' => { 0xF },
+        _ => { 0x0 }
+    }
 }
 
 // Clears the screen.
@@ -241,6 +268,211 @@ fn draw(components: &mut Chip8Components, memory: &mut Memory, display: &mut Dis
     // display.write_buffer(x_loc as u32, y_loc as u32, value as u32);
 }
 
+fn skip_if_key(components: &mut Chip8Components, vx: u8) {
+    let _ = crossterm::terminal::enable_raw_mode();
+    if let Event::Key(event) = read().unwrap() {
+        match event.kind {
+            KeyEventKind::Repeat => {
+                // usize key_value = get_key_value(event.code as char);
+                match event.code {
+                    // row 1 (1 2 3 C)
+                    KeyCode::Char('1') => { 
+                        if components.registers[vx as usize] == 0x1 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('2') => { 
+                        if components.registers[vx as usize] == 0x2 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('3') => { 
+                        if components.registers[vx as usize] == 0x3 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('4') => { 
+                        if components.registers[vx as usize] == 0xC {
+                            components.program_counter += 2;
+                        }    
+                    },
+
+                    // row 2 (4 5 6 D)
+                    KeyCode::Char('q') => { 
+                        if components.registers[vx as usize] == 0x4 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('w') => { 
+                        if components.registers[vx as usize] == 0x5 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('e') => { 
+                        if components.registers[vx as usize] == 0x6 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('r') => { 
+                        if components.registers[vx as usize] == 0xD {
+                            components.program_counter += 2;
+                        }    
+                    },
+
+                    // row 3 (7 8 9 E)
+                    KeyCode::Char('a') => { 
+                        if components.registers[vx as usize] == 0x7 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('s') => { 
+                        if components.registers[vx as usize] == 0x8 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('d') => { 
+                        if components.registers[vx as usize] == 0x9 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('f') => { 
+                        if components.registers[vx as usize] == 0xE {
+                            components.program_counter += 2;
+                        }    
+                    },
+
+                    // row 3 (A 0 B F)
+                    KeyCode::Char('z') => { 
+                        if components.registers[vx as usize] == 0xA {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('x') => { 
+                        if components.registers[vx as usize] == 0x0 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('c') => { 
+                        if components.registers[vx as usize] == 0xB {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('v') => { 
+                        if components.registers[vx as usize] == 0xF {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    _ => { }, // wait for input
+                }
+            }
+            _ => { }, // wait for input
+        }
+    }
+    let __ = crossterm::terminal::disable_raw_mode();
+}
+
+fn skip_if_not_key(components: &mut Chip8Components, vx: u8) {
+let _ = crossterm::terminal::enable_raw_mode();
+    if let Event::Key(event) = read().unwrap() {
+        match event.kind {
+            KeyEventKind::Repeat => {
+                match event.code {
+                    // row 1 (1 2 3 C)
+                    KeyCode::Char('1') => { 
+                        if components.registers[vx as usize] != 0x1 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('2') => { 
+                        if components.registers[vx as usize] != 0x2 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('3') => { 
+                        if components.registers[vx as usize] != 0x3 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('4') => { 
+                        if components.registers[vx as usize] != 0xC {
+                            components.program_counter += 2;
+                        }    
+                    },
+
+                    // row 2 (4 5 6 D)
+                    KeyCode::Char('q') => { 
+                        if components.registers[vx as usize] != 0x4 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('w') => { 
+                        if components.registers[vx as usize] != 0x5 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('e') => { 
+                        if components.registers[vx as usize] != 0x6 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('r') => { 
+                        if components.registers[vx as usize] != 0xD {
+                            components.program_counter += 2;
+                        }    
+                    },
+
+                    // row 3 (7 8 9 E)
+                    KeyCode::Char('a') => { 
+                        if components.registers[vx as usize] != 0x7 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('s') => { 
+                        if components.registers[vx as usize] != 0x8 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('d') => { 
+                        if components.registers[vx as usize] != 0x9 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('f') => { 
+                        if components.registers[vx as usize] != 0xE {
+                            components.program_counter += 2;
+                        }    
+                    },
+
+                    // row 3 (A 0 B F)
+                    KeyCode::Char('z') => { 
+                        if components.registers[vx as usize] != 0xA {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('x') => { 
+                        if components.registers[vx as usize] != 0x0 {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('c') => { 
+                        if components.registers[vx as usize] != 0xB {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    KeyCode::Char('v') => { 
+                        if components.registers[vx as usize] != 0xF {
+                            components.program_counter += 2;
+                        }    
+                    },
+                    _ => { }, // wait for input
+                }
+            }
+            _ => { }, // wait for input
+        }
+    }
+    let __ = crossterm::terminal::disable_raw_mode();
+}
+
 fn set_vx_to_delay(components: &mut Chip8Components, vx: u8) {
     components.registers[vx as usize] = components.delay_timer;
 }
@@ -260,6 +492,44 @@ fn add_to_index(components: &mut Chip8Components, vx: u8) {
         components.registers[0xF as usize] = 1;
     }
     components.index_register = next_addr;
+}
+
+fn get_key(components: &mut Chip8Components, vx: u8) {
+    let _ = crossterm::terminal::enable_raw_mode();
+    if let Event::Key(event) = read().unwrap() {
+        match event.kind {
+            KeyEventKind::Repeat => {
+                match event.code {
+                    // row 1 (1 2 3 C)
+                    KeyCode::Char('1') => { println!("Pressing 1"); components.registers[vx as usize] = 0x1; },
+                    KeyCode::Char('2') => { components.registers[vx as usize] = 0x2; },
+                    KeyCode::Char('3') => { components.registers[vx as usize] = 0x3; },
+                    KeyCode::Char('4') => { components.registers[vx as usize] = 0xC; },
+
+                    // row 2 (4 5 6 D)
+                    KeyCode::Char('q') => { components.registers[vx as usize] = 0x4; },
+                    KeyCode::Char('w') => { components.registers[vx as usize] = 0x5; },
+                    KeyCode::Char('e') => { components.registers[vx as usize] = 0x6; },
+                    KeyCode::Char('r') => { components.registers[vx as usize] = 0xD; },
+
+                    // row 3 (7 8 9 E)
+                    KeyCode::Char('a') => { components.registers[vx as usize] = 0x7; },
+                    KeyCode::Char('s') => { components.registers[vx as usize] = 0x8; },
+                    KeyCode::Char('d') => { components.registers[vx as usize] = 0x9; },
+                    KeyCode::Char('f') => { components.registers[vx as usize] = 0xE; },
+
+                    // row 3 (A 0 B F)
+                    KeyCode::Char('z') => { components.registers[vx as usize] = 0xA; },
+                    KeyCode::Char('x') => { components.registers[vx as usize] = 0x0; },
+                    KeyCode::Char('c') => { components.registers[vx as usize] = 0xB; },
+                    KeyCode::Char('v') => { components.registers[vx as usize] = 0xF; },
+                    _ => { components.program_counter -= 2; }, // wait for input
+                }
+            }
+            _ => { components.program_counter -= 2; }, // wait for input
+        }
+    }
+    let __ = crossterm::terminal::disable_raw_mode();
 }
 
 // pointer index register to address of the hex char in vx
@@ -454,7 +724,17 @@ fn execute(data: &DecodeData, components: &mut Chip8Components, memory: &mut Mem
 
         // 0xE
         val if val == NibbleCode::SkipKey as u8 => {
-            panic!("SkipKey not implemented");
+            match data.second_byte {
+                val if val == ManipCode::SkipIfKey as u8 => {
+                    // skip_if_key(components, data.register_x);
+                },
+
+                val if val == ManipCode::SkipIfNotKey as u8 => {
+                    // skip_if_not_key(components, data.register_x);
+                },
+
+                _ => { println!("Unknown SkipKey code"); }
+            }
         },
 
         // 0xF
@@ -477,7 +757,7 @@ fn execute(data: &DecodeData, components: &mut Chip8Components, memory: &mut Mem
                 },
 
                 val if val == ManipCode::GetKey as u8 => {
-                    panic!("GetKey not implemented!");
+                    // get_key(components, data.register_x);
                 },
 
                 val if val == ManipCode::FontCharacter as u8 => {
@@ -508,11 +788,6 @@ fn execute(data: &DecodeData, components: &mut Chip8Components, memory: &mut Mem
     }
 }
 
-// gather input from user
-fn input_step(components: &mut Chip8Components, memory: &mut Memory) {
-
-}
-
 // run cpu instructions
 fn cpu_step(components: &mut Chip8Components, memory: &mut Memory, display: &mut Display) {
     // fetch next instruction
@@ -531,7 +806,7 @@ fn timer_update_step(components: &mut Chip8Components) {
     if components.sound_timer > 0 {
         components.sound_timer -= 1;
         // make a beeping noise when sound timer is above 0
-        beep_with_hz_and_millis(329, 1000);
+        // beep_with_hz_and_millis(329, 660);
     }
 }
 
@@ -576,7 +851,6 @@ fn main_loop(components: &mut Chip8Components, memory: &mut Memory, display: &mu
         let start = Instant::now();
         // run n instructions per frame
         for _i in 1..=ips {
-            input_step(components, memory);
             cpu_step(components, memory, display);
         }
 
@@ -585,7 +859,8 @@ fn main_loop(components: &mut Chip8Components, memory: &mut Memory, display: &mu
 
         // then wait until we need to perform the next update
         let elapsed = Instant::now() - start;
-        let sleep_time = time::Duration::from_secs_f64(update_rate) - elapsed;
+        let sleep_time = time::Duration::from_secs_f64(update_rate).saturating_sub(elapsed);
+        // println!("{:?}\n", sleep_time);
         sleep(sleep_time);
         // println!("Slept for {:?}", sleep_time);
     }
@@ -596,8 +871,8 @@ pub fn start(args: &Args) -> i32 {
     let mut components = Chip8Components::default();
     let mut memory = Memory::new(args.memory_size);
     memory.setup_font_data();
-    // let event_loop = ActiveEventLoop::new();
     let mut display = Display::new(args.screen_size_x, args.screen_size_y);
+    display.set_center();
     
     let mut rc = initialize(&mut components, &mut memory, &mut display, &args);
     if rc != 0 { return rc; }
