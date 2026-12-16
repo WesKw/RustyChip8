@@ -1,5 +1,14 @@
+//! # Display
+//! 
+//! The main implementation for the display struct.
+//! Allows for creating new displays and R/W operations on 
+//! display buffers.
+
 use minifb::{Window, WindowOptions, Scale, ScaleMode};
 
+/// The display struct. Contains a screen size and internal
+/// buffer for displaying, and an external buffer that is 
+/// used to write to the window.
 #[derive(Debug)]
 pub struct Display {
     size_x: u32,
@@ -9,6 +18,8 @@ pub struct Display {
     window: Window,
 }
 
+/// Display should have functionality for new winows, 
+/// reading/writing to a buffer, and updating the screen.
 impl Display {
     pub fn new(x: u32, y: u32) -> Self {
         Self {

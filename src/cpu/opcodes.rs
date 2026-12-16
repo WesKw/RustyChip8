@@ -1,3 +1,5 @@
+/// Nibble codes for bytecode. The first byte in an 
+/// instruction (big endian).
 #[derive(Debug)]
 pub enum NibbleCode {
     Misc = 0x0,
@@ -18,6 +20,7 @@ pub enum NibbleCode {
     Timer = 0xF,
 }
 
+/// Arithmetic subcodes for the Arithmetic nibble code.
 pub enum ArithmeticCode {
     Set = 0x0,
     Or = 0x1,
@@ -30,6 +33,7 @@ pub enum ArithmeticCode {
     ShiftLeft = 0xE,
 }
 
+/// The rest of the subcodes for various nibble codes.
 pub enum ManipCode {
     SetVx = 0x07,
     SetDelay = 0x15,

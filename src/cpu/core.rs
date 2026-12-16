@@ -1,3 +1,8 @@
+//! # Core
+//! 
+//! The core runtime of RustyChip8. Handles the main loop and 
+//! fetch, decode, and execution loop.
+
 #![allow(arithmetic_overflow)]
 
 use core::time;
@@ -13,6 +18,10 @@ use crate::cpu::opcodes::{ArithmeticCode, NibbleCode, ManipCode};
 use actually_beep::beep_with_hz_and_millis;
 use rand::{Rng, RngExt};
 
+/// Struct for data decoded from bytecode.
+/// `immediate_mem_address` - A 2 byte value containing an address to jump to.
+/// `opcode` - The opcode retrieved from the byte code. Each opcode can have multiple subcodes.
+/// `first_byte` - 
 struct DecodeData {
     immediate_mem_address: u16,
     opcode: u8,
@@ -23,17 +32,22 @@ struct DecodeData {
     constant: u8,
 }
 
-// Clears the screen.
+/// Calls the clear_buffer function on the passed-in display.
+/// `display` - The display to clear.
 fn clear_screen(display: &mut Display) {
-    // println!("Clearing screen");
     display.clear_buffer();
 }
 
+/// Returns from a subroutine by setting the program counter to the top of
+/// the Chip8 stack.
+/// `components` - The Chip8 components in use for this runtime instance.
 fn return_from_subroutine(components: &mut Chip8Components) {
     components.program_counter = components.stack.pop().unwrap();
 }
 
-// calls the subroutine at address
+/// Calls the subroutine at a specified address. Overflows if the stack is too large.
+/// `components` - The Chip8 components in use for this runtime instance
+/// `address` The address to jump to.
 fn jump_to_subroutine(components: &mut Chip8Components, address: u16) {
     if components.stack.len() == 15 {
         panic!("Stack overflow!");
@@ -43,9 +57,10 @@ fn jump_to_subroutine(components: &mut Chip8Components, address: u16) {
     components.program_counter = address;
 }
 
-// Sets the program counter to an address.
+/// Sets the program counter to an address.
+/// `components` - The Chip8 components in use for this runtime instance.
+/// `address` - The address to jimp to.
 fn jump(components: &mut Chip8Components, address: u16) {
-    // println!("Jumping to {:x}", address);
     components.program_counter = address;
 }
 
@@ -592,6 +607,8 @@ fn main_loop(components: &mut Chip8Components, memory: &mut Memory, display: &mu
     0
 }
 
+/// Begins the main loop for the Chip8 interpreter. Sets up components based on
+/// arguments from `args`.
 pub fn start(args: &Args) -> i32 {
     let mut components = Chip8Components::default();
     let mut memory = Memory::new(args.memory_size);

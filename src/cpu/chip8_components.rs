@@ -1,3 +1,5 @@
+/// A struct containing components for the operation of a 
+/// Chip8-compatible machine.
 #[derive(Debug, Clone)]
 pub struct Chip8Components {
     // timers and frequencies
@@ -5,12 +7,17 @@ pub struct Chip8Components {
     pub sound_timer: u8, // sound timer, beeps if not zero
 
     // registers and stack
-    pub program_counter: u16, // pointer to the current instruction
-    pub index_register: u16, // pointer for pointing at locations in memory
-    pub stack: Vec<u16>, //stack for calling and returning from subroutines
-    pub registers: [u8; 16], // registers, VF commonly used as flag register
+    /// pointer to the current instruction
+    pub program_counter: u16, 
+    /// pointer for pointing at locations in memory
+    pub index_register: u16, 
+    /// stack for calling and returning form subroutines
+    pub stack: Vec<u16>, 
+    /// registers, VF is commonly used as a flag register.
+    pub registers: [u8; 16],
 }
 
+/// Default generation for the Chip8Components struct.
 impl Default for Chip8Components {
     fn default() -> Self {
         Self {
