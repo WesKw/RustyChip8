@@ -2,6 +2,7 @@
 
 use core::time;
 use std::fs;
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH, Instant};
 use std::thread::sleep;
 
@@ -12,6 +13,9 @@ use crate::launch_arguments::Args;
 use crate::cpu::opcodes::{ArithmeticCode, NibbleCode, ManipCode};
 use actually_beep::beep_with_hz_and_millis;
 use rand::{Rng, RngExt};
+use crossterm::event::{read, Event, KeyCode, KeyEventKind};
+
+const NO_KEY_PRESS:usize = 0x10;
 
 struct DecodeData {
     immediate_mem_address: u16,
@@ -21,6 +25,34 @@ struct DecodeData {
     register_x: u8,
     register_y: u8,
     constant: u8,
+}
+
+/// Calls the display to get the current key press and translats it
+/// to a value usable by the Chip8 core. Currently, NO_KEY_PRESS
+/// is a constant used when a valid key is not passed. This will
+/// probably need to be changed in the future for key rebinding 
+/// if that ever happens.
+fn get_key_value(display: &mut Display) -> usize {
+    let key = display.get_current_key_on_window();
+    match key {
+        '1' => { 0x1 },
+        '2' => { 0x2 },
+        '3' => { 0x3 },
+        '4' => { 0xC },
+        'Q' => { 0x4 },
+        'W' => { 0x5 },
+        'E' => { 0x6 },
+        'R' => { 0xD },
+        'A' => { 0x7 },
+        'S' => { 0x8 },
+        'D' => { 0x9 },
+        'F' => { 0xE },
+        'Z' => { 0xA },
+        'X' => { 0x0 },
+        'C' => { 0xB },
+        'V' => { 0xF },
+        _ =>   { NO_KEY_PRESS }
+    }
 }
 
 // Clears the screen.
@@ -241,6 +273,20 @@ fn draw(components: &mut Chip8Components, memory: &mut Memory, display: &mut Dis
     // display.write_buffer(x_loc as u32, y_loc as u32, value as u32);
 }
 
+fn skip_if_key(components: &mut Chip8Components, display: &mut Display, vx: u8) {
+    let key = get_key_value(display);
+    if components.registers[vx as usize] == key as u8 {
+        components.program_counter += 2;
+    }
+}
+
+fn skip_if_not_key(components: &mut Chip8Components, display: &mut Display, vx: u8) {
+    let key = get_key_value(display);
+    if components.registers[vx as usize] != key as u8 {
+        components.program_counter += 2;
+    }
+}
+
 fn set_vx_to_delay(components: &mut Chip8Components, vx: u8) {
     components.registers[vx as usize] = components.delay_timer;
 }
@@ -260,6 +306,20 @@ fn add_to_index(components: &mut Chip8Components, vx: u8) {
         components.registers[0xF as usize] = 1;
     }
     components.index_register = next_addr;
+}
+
+/// Sets the current key in the vx register in components.
+/// Since the display uses minfb, we need to translate key inputs
+/// from the window component to the core for less coupling.
+fn get_key(components: &mut Chip8Components, display: &mut Display, vx: u8) {
+    let key = get_key_value(display);
+    if key != NO_KEY_PRESS {
+        // set register with key press value if we receive input
+        components.registers[vx as usize] = key as u8;
+    } else {
+         // keep waiting for input
+        components.program_counter -= 2;
+    }
 }
 
 // pointer index register to address of the hex char in vx
@@ -454,7 +514,17 @@ fn execute(data: &DecodeData, components: &mut Chip8Components, memory: &mut Mem
 
         // 0xE
         val if val == NibbleCode::SkipKey as u8 => {
-            panic!("SkipKey not implemented");
+            match data.second_byte {
+                val if val == ManipCode::SkipIfKey as u8 => {
+                    skip_if_key(components, display, data.register_x);
+                },
+
+                val if val == ManipCode::SkipIfNotKey as u8 => {
+                    skip_if_not_key(components, display, data.register_x);
+                },
+
+                _ => { println!("Unknown SkipKey code"); }
+            }
         },
 
         // 0xF
@@ -477,7 +547,7 @@ fn execute(data: &DecodeData, components: &mut Chip8Components, memory: &mut Mem
                 },
 
                 val if val == ManipCode::GetKey as u8 => {
-                    panic!("GetKey not implemented!");
+                    get_key(components, display, data.register_x);
                 },
 
                 val if val == ManipCode::FontCharacter as u8 => {
@@ -508,11 +578,6 @@ fn execute(data: &DecodeData, components: &mut Chip8Components, memory: &mut Mem
     }
 }
 
-// gather input from user
-fn input_step(components: &mut Chip8Components, memory: &mut Memory) {
-
-}
-
 // run cpu instructions
 fn cpu_step(components: &mut Chip8Components, memory: &mut Memory, display: &mut Display) {
     // fetch next instruction
@@ -531,7 +596,7 @@ fn timer_update_step(components: &mut Chip8Components) {
     if components.sound_timer > 0 {
         components.sound_timer -= 1;
         // make a beeping noise when sound timer is above 0
-        beep_with_hz_and_millis(329, 1000);
+        // beep_with_hz_and_millis(329, 660);
     }
 }
 
@@ -576,7 +641,6 @@ fn main_loop(components: &mut Chip8Components, memory: &mut Memory, display: &mu
         let start = Instant::now();
         // run n instructions per frame
         for _i in 1..=ips {
-            input_step(components, memory);
             cpu_step(components, memory, display);
         }
 
@@ -585,7 +649,8 @@ fn main_loop(components: &mut Chip8Components, memory: &mut Memory, display: &mu
 
         // then wait until we need to perform the next update
         let elapsed = Instant::now() - start;
-        let sleep_time = time::Duration::from_secs_f64(update_rate) - elapsed;
+        let sleep_time = time::Duration::from_secs_f64(update_rate).saturating_sub(elapsed);
+        // println!("{:?}\n", sleep_time);
         sleep(sleep_time);
         // println!("Slept for {:?}", sleep_time);
     }
@@ -596,8 +661,8 @@ pub fn start(args: &Args) -> i32 {
     let mut components = Chip8Components::default();
     let mut memory = Memory::new(args.memory_size);
     memory.setup_font_data();
-    // let event_loop = ActiveEventLoop::new();
     let mut display = Display::new(args.screen_size_x, args.screen_size_y);
+    // display.set_center();
     
     let mut rc = initialize(&mut components, &mut memory, &mut display, &args);
     if rc != 0 { return rc; }

@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 #[derive(Debug)]
 pub enum NibbleCode {
     Misc = 0x0,
@@ -40,4 +42,6 @@ pub enum ManipCode {
     BinaryDecimalConversion = 0x33,
     StoreMem = 0x55,
     LoadMem = 0x65,
+    SkipIfKey = 0x9E,
+    SkipIfNotKey = 0xA1,
 }
