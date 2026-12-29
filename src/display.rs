@@ -22,7 +22,7 @@ pub struct Display {
 /// reading/writing to a buffer, and updating the screen.
 impl Display {
     pub fn new(x: u32, y: u32) -> Self {
-        Self {
+        let obj = Self {
             size_x: x,
             size_y: y,
             internal_buffer: vec![false; x as usize * y as usize],
@@ -44,7 +44,8 @@ impl Display {
             ).unwrap_or_else(|e| {
                 panic!("{}", e)
             }),
-        }
+        };
+        obj
     }
 
     pub fn clear_buffer(&mut self) {
@@ -70,15 +71,68 @@ impl Display {
         }
     }
 
+    // pub fn get_current_key_on_window(&mut self) -> char {
+    //     let keys = self.window.get_keys_pressed(minifb::KeyRepeat::Yes);
+    //     println!("{keys:?}");
+    //     match keys.first() {
+    //         Some(key) => format!("{:?}", key).chars().nth(0).expect("Could not translate string to char"),
+    //         None => '-'
+    //     }
+    // }
+
     /// Grabs the pressed key on the current display instance.
     /// Returns a char that is the current key.
-    /// Returns '0' if the key isn't valid for 
+    /// Returns '-' by default 
     pub fn get_current_key_on_window(&mut self) -> char {
-        let keys = self.window.get_keys_pressed(minifb::KeyRepeat::Yes);
-        match keys.first() {
-            Some(key) => format!("{:?}", key).chars().nth(0).expect("Could not translate string to char"),
-            None => '-'
+        let key = '-';
+        let key_to_char = [
+            '1', '2', '3', '4', 
+            'Q', 'W', 'E', 'R', 
+            'A', 'S', 'D', 'F', 
+            'Z', 'X', 'C', 'V'
+        ];
+        let valid_keys = [
+            Key::Key1, Key::Key2, Key::Key3, Key::Key4, 
+            Key::Q, Key::W, Key::E, Key::R, 
+            Key::A, Key::S, Key::D, Key::F, 
+            Key::Z, Key::X, Key::C, Key::V
+        ];
+
+        if self.window.is_key_down(Key::Key1) {
+            return '1';
+        } else if self.window.is_key_down(Key::Key2) {
+            return '2';
+        } else if self.window.is_key_down(Key::Key3) {
+            return '3';
+        } else if self.window.is_key_down(Key::Key4) {
+            return '4';
+        } else if self.window.is_key_down(Key::Q) {
+            return 'Q';
+        } else if self.window.is_key_down(Key::W) {
+            return 'W';
+        } else if self.window.is_key_down(Key::E) {
+            return 'E';
+        } else if self.window.is_key_down(Key::R) {
+            return 'R';
+        } else if self.window.is_key_down(Key::A) {
+            return 'A';
+        } else if self.window.is_key_down(Key::S) {
+            return 'S';
+        } else if self.window.is_key_down(Key::D) {
+            return 'D';
+        } else if self.window.is_key_down(Key::F) {
+            return 'F';
+        } else if self.window.is_key_down(Key::Z) {
+            return 'Z';
+        } else if self.window.is_key_down(Key::X) {
+            return 'X';
+        } else if self.window.is_key_down(Key::C) {
+            return 'C';
+        } else if self.window.is_key_down(Key::V) {
+            return 'V'
         }
+
+        key
     }
 
     // original interpeters updated the display at 60fps, but we can get away with only redrawing the screen when the buffer is updated.
