@@ -15,7 +15,7 @@ impl Memory {
         let font_end: usize = 0x09F;
 
         // insert font data into memory
-        let font = [ 
+        let font = [
             0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
             0x20, 0x60, 0x20, 0x20, 0x70, // 1
             0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
@@ -57,7 +57,35 @@ impl Memory {
         if address as usize >= self.data.len() {
             panic!("Invalid memory access for write: 0x{:x}", address);
         }
-        
+
         self.data[address as usize] = value
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SIZE: usize = 4096;
+
+    #[test]
+    fn test_size() {
+        let mem = Memory::new(SIZE as u16);
+        assert_eq!(mem.mem_size(), SIZE);
+    }
+
+    #[test]
+    #[should_panic]
+    fn test_bad_write() {
+        let mut mem = Memory::new(SIZE as u16);
+        mem.write(SIZE as u16 + 1, 0x1);
+    }
+
+    #[test]
+    #[should_panic]
+    fn test_bad_read() {
+        let size = 4096;
+        let mem = Memory::new(size);
+        mem.read(size + 1);
     }
 }

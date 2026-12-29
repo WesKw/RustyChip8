@@ -30,7 +30,7 @@ struct DecodeData {
 /// Calls the display to get the current key press and translats it
 /// to a value usable by the Chip8 core. Currently, NO_KEY_PRESS
 /// is a constant used when a valid key is not passed. This will
-/// probably need to be changed in the future for key rebinding 
+/// probably need to be changed in the future for key rebinding
 /// if that ever happens.
 fn get_key_value(display: &mut Display) -> usize {
     let key = display.get_current_key_on_window();
@@ -176,7 +176,7 @@ fn arith_shift_right(components: &mut Chip8Components, vx: u8, vy: u8) {
         shifted_out = x & 0x1;
         components.registers[vx as usize] = x >> 1;
     }
-    
+
     // set flag register
     components.registers[0xF as usize] = shifted_out;
 }
@@ -199,7 +199,7 @@ fn arith_shift_left(components: &mut Chip8Components, vx: u8, vy: u8) {
         shifted_out = x & 0x40;
         components.registers[vx as usize] = x << 1;
     }
-    
+
     // set flag register
     components.registers[0xF as usize] = shifted_out;
 }
@@ -330,7 +330,7 @@ fn set_index_to_font_char(components: &mut Chip8Components, vx: u8) {
 
 // converts a one byte value to 3 decimal digits
 fn binary_to_decimal(components: &mut Chip8Components, memory: &mut Memory, vx: u8) {
-    let mut x = components.registers[vx as usize];    
+    let mut x = components.registers[vx as usize];
     for i in 0..=2 {
         let remainder = x % 10;
         x = x / 10;
@@ -370,7 +370,7 @@ fn fetch(components: &mut Chip8Components, memory: &Memory) -> u16 {
 
     // return the insn
     insn
-}   
+}
 
 fn decode(bytes: u16) -> DecodeData {
     // println!("Got instruction {:x}", bytes);
@@ -408,7 +408,7 @@ fn execute(data: &DecodeData, components: &mut Chip8Components, memory: &mut Mem
                 return_from_subroutine(components);
             }
         },
-        
+
         // 0x1
         val if val == NibbleCode::Jump as u8 => {
             jump(components, data.immediate_mem_address);
@@ -566,13 +566,13 @@ fn execute(data: &DecodeData, components: &mut Chip8Components, memory: &mut Mem
                     load_memory(components, memory, data.register_x);
                 },
 
-                _ => { 
-                    panic!("Unimplemented timer code"); 
+                _ => {
+                    panic!("Unimplemented timer code");
                 },
             }
         },
-        
-        _ => { 
+
+        _ => {
             panic!("Unimplemented Opcode");
         },
     }
@@ -663,7 +663,7 @@ pub fn start(args: &Args) -> i32 {
     memory.setup_font_data();
     let mut display = Display::new(args.screen_size_x, args.screen_size_y);
     // display.set_center();
-    
+
     let mut rc = initialize(&mut components, &mut memory, &mut display, &args);
     if rc != 0 { return rc; }
 
