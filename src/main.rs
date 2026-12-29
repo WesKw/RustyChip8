@@ -3,8 +3,8 @@ use clap::Parser;
 mod cpu;
 mod display;
 mod launch_arguments;
-mod memory;
 mod logger;
+mod memory;
 
 use crate::cpu::core;
 use crate::launch_arguments::Args;
