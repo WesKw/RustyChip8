@@ -5,6 +5,9 @@ pub struct Memory {
 
 impl Memory {
     pub fn new(size: u16) -> Self {
+        if size < 4096 {
+            panic!("Size is less than the minimum for Chip8 (4096)")
+        }
         Self {
             data: vec![0; size as usize]
         }
@@ -31,14 +34,12 @@ impl Memory {
             0xF0, 0x80, 0x80, 0x80, 0xF0, // C
             0xE0, 0x90, 0x90, 0x90, 0xE0, // D
             0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
-            0xF0, 0x80, 0xF0, 0x80, 0x80,  // F
+            0xF0, 0x80, 0xF0, 0x80, 0x80, // F
         ];
 
         for i in font_start..=font_end {
             self.data[i as usize] = font[i-font_start as usize]
         }
-
-
     }
 
     pub fn mem_size(&self) -> usize {
@@ -65,13 +66,36 @@ impl Memory {
 #[cfg(test)]
 mod tests {
     use super::*;
-
     const SIZE: usize = 4096;
 
     #[test]
     fn test_size() {
         let mem = Memory::new(SIZE as u16);
         assert_eq!(mem.mem_size(), SIZE);
+    }
+
+    #[test]
+    fn test_read() {
+        let mut mem = Memory::new(SIZE as u16);
+        mem.setup_font_data();
+        let value = mem.read(0x050);
+        assert_eq!(value, 0xF0);
+    }
+
+    #[test]
+    fn test_write() {
+        let mut mem = Memory::new(SIZE as u16);
+        let prev = mem.read(0x050);
+        let to_write = 0x67;
+        mem.write(0x050, to_write);
+        assert_ne!(prev, mem.read(0x050));
+    }
+
+    #[test]
+    #[should_panic]
+    fn test_bad_size() {
+        let bad_size = 4;
+        let _ = Memory::new(bad_size);
     }
 
     #[test]
