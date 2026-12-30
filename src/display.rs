@@ -104,3 +104,27 @@ impl Display {
             .unwrap();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_read_buffer() {
+
+    }
+
+    #[test]
+    fn test_write_buffer() {
+
+    }
+
+    #[test]
+    fn test_clear_buffer() {
+        let mut display = Display::new(64, 32);
+        display.write_buffer(1, 1, true);
+        assert_eq!(display.read_buffer(1, 1), true);
+        display.clear_buffer();
+        assert_eq!(display.read_buffer(1, 1), false);
+    }
+}

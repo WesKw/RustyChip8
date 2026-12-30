@@ -673,3 +673,13 @@ pub fn start(args: &Args) -> i32 {
     rc = finalize();
     rc
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_fetch() {
+        
+    }
+}
